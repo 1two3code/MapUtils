@@ -384,6 +384,46 @@ function QG.IsAvailable(questID, quest, giverSide)
 	return true
 end
 
+-- hazle fork: quests not takeable *yet* (level, an earlier quest, reputation, a profession skill) are
+-- shown too, dimmed, with the reason in the tooltip. Ones never takeable by this character stay hidden:
+-- the other faction, race or class, done, outgrown, or shut out by a choice. "/mulocked" toggles them.
+function QG.ShowsLocked()
+	return MapUtils:GetConfig("HAZLEQUESTLOCKED", true) == true
+end
+
+function QG.GetLockReason(questID, quest, giverSide)
+	if inLog[questID] or QG.IsDone(questID) then return nil end
+	if quest[6] and player.level > quest[6] then return nil end
+	if player.side ~= 0 and ((quest[4] and quest[4] ~= player.side) or (giverSide and giverSide ~= player.side)) then return nil end
+	if quest[5] and not enabledCategories[quest[5]] then return nil end
+	if quest[5] ~= 2 and not enabledCategories[3] and QG.IsRepeatable(questID, quest) then return nil end
+	if not QG.showPvP and QG.IsPvP(questID, quest) then return nil end
+	if not QG.showCloth and QG.IsClothDonation(quest) then return nil end
+	if quest[7] and player.race and not QG.HasBit(quest[7], player.race) then return nil end
+	if quest[8] and player.class and not QG.HasBit(quest[8], player.class) then return nil end
+	if quest[11] and QG.AnyTaken(quest[11]) then return nil end
+	if quest[12] and (inLog[quest[12]] or QG.IsDone(quest[12])) then return nil end
+	if quest[15] and (QG.GetStanding(quest[15][1]) or -math.huge) >= quest[15][2] then return nil end
+	if quest[16] and QG.KnowsSpell(math.abs(quest[16])) ~= (quest[16] > 0) then return nil end
+	local level = QG.GetLevel(quest)
+	if not player.showLowLevel and player.level - level > player.green then return nil end
+	if quest[2] > player.level then return format("needs level %d", quest[2]) end
+	if quest[2] <= 1 and level - player.level >= 10 then return format("needs level %d", level) end
+	if (quest[9] and not QG.AllDone(quest[9])) or (quest[10] and not QG.AnyDone(quest[10])) or (quest[17] and not inLog[quest[17]]) then return "do the earlier quest first" end
+	if quest[14] and (QG.GetStanding(quest[14][1]) or -math.huge) < quest[14][2] then return "needs reputation" end
+	if quest[13] and (skills[quest[13][1]] or -1) < quest[13][2] then return "needs profession skill" end
+
+	return nil
+end
+
+SLASH_HAZLEMULOCKED1 = "/mulocked"
+SlashCmdList.HAZLEMULOCKED = function()
+	MAUTTAB = MAUTTAB or {}
+	MAUTTAB["HAZLEQUESTLOCKED"] = not QG.ShowsLocked()
+	print(format("MapUtils: quests you can't take yet are %s on the map.", QG.ShowsLocked() and "shown" or "hidden"))
+	MapUtils:RefreshQuestGivers()
+end
+
 function QG.GetMapRect(sourceID, targetID)
 	local ok, minX, maxX, minY, maxY = pcall(C_Map.GetMapRectOnMap, sourceID, targetID)
 	if ok and minX and maxX and minY and maxY and minX < maxX and minY < maxY then return minX, maxX, minY, maxY end
@@ -514,7 +554,7 @@ QG.sourceGivers = QG.sourceGivers or {}
 function QG.BuildSourceGivers(sourceID, available, showStarts, showEnds)
 	local active = {}
 	for _, giver in ipairs(GIVERS[sourceID]) do
-		local quests = nil
+		local quests, locked = nil, nil
 		if showStarts then
 			local starts = giver[3]
 			local giverFlags = giver[4] or 0
@@ -531,12 +571,25 @@ function QG.BuildSourceGivers(sourceID, available, showStarts, showEnds)
 				if ok then
 					quests = quests or {}
 					quests[#quests + 1] = questID
+				elseif QG.ShowsLocked() then
+					-- hazle fork: not takeable yet (QG.GetLockReason), shown dimmed
+					local reason = available[-key]
+					if reason == nil then
+						local quest = INFO[questID]
+						reason = quest ~= nil and QG.GetLockReason(questID, quest, giver[4]) or false
+						available[-key] = reason
+					end
+
+					if reason then
+						locked = locked or {}
+						locked[#locked + 1] = questID
+					end
 				end
 			end
 		end
 
 		local turnins = showEnds and giver[5] ~= nil and QG.GetTurnIns(giver) or nil
-		if quests or turnins then active[#active + 1] = {giver, quests, turnins} end
+		if quests or turnins or locked then active[#active + 1] = {giver, quests, turnins, locked} end
 	end
 
 	return active
@@ -559,7 +612,7 @@ function QG.Collect(mapID)
 		if nativeQuests.current[questID] then nativeCount, nativeSum = nativeCount + 1, nativeSum + questID end
 	end
 
-	local cacheKey = format("%s|%s|%s|%d|%d", QG.availableKey or "", QG.showStarts and "1" or "0", QG.showEnds and "1" or "0", nativeCount, nativeSum)
+	local cacheKey = format("%s|%s|%s|%d|%d|%s", QG.availableKey or "", QG.showStarts and "1" or "0", QG.showEnds and "1" or "0", nativeCount, nativeSum, QG.ShowsLocked() and "L" or "")
 	if QG.sourceGiversKey ~= cacheKey then
 		wipe(QG.sourceGivers)
 		QG.sourceGiversKey = cacheKey
@@ -583,7 +636,7 @@ function QG.Collect(mapID)
 		local dx, dy = right - left, bottom - top
 		for i = 1, #active do
 			local item = active[i]
-			local giver, quests, turnins = item[1], item[2], item[3]
+			local giver, quests, turnins, locked = item[1], item[2], item[3], item[4]
 			local coords = giver[2]
 			for j = 1, #coords do
 				local coord = coords[j]
@@ -607,6 +660,7 @@ function QG.Collect(mapID)
 					spot.x = x
 					spot.y = y
 					spot.quests = quests
+					spot.locked = locked
 					spot.turnins = turnins
 					spots[#spots + 1] = spot
 				end
@@ -862,6 +916,8 @@ function QG.GroupSpots(list)
 				["name"] = spot.name,
 				["quests"] = {},
 				["turnins"] = {},
+				["locked"] = {},
+				["seenLocked"] = {},
 				["seenQuests"] = {},
 				["seenTurnins"] = {}
 			}
@@ -872,6 +928,7 @@ function QG.GroupSpots(list)
 
 		QG.MergeUnique(entry.quests, entry.seenQuests, spot.quests)
 		QG.MergeUnique(entry.turnins, entry.seenTurnins, spot.turnins)
+		QG.MergeUnique(entry.locked, entry.seenLocked, spot.locked)
 	end
 
 	return entries
@@ -905,6 +962,11 @@ function QG.OnEnter(pin)
 			end
 
 			if QG.AddQuestLines(entry.quests) then hasQuests = true end
+			for _, questID in ipairs(entry.locked) do
+				local quest = INFO[questID]
+				local reason = QG.GetLockReason(questID, quest, nil)
+				GameTooltip:AddLine(format("%s[%d] %s |cff9d9d9d(%s)|r", QG.INDENT, QG.GetLevel(quest), QG.GetTitle(questID, quest[3]), reason or "not yet"), 0.5, 0.5, 0.5, true)
+			end
 		end
 	end
 
@@ -1160,11 +1222,13 @@ end
 -- hazle fork: tint the plain ! and ? by quest difficulty (green/yellow/orange/red/grey), so the map
 -- shows which quests are worth the walk without hovering. A pin holding several quests takes the
 -- color of the highest-level one. Raid, dungeon, PvP and repeatable icons keep their own look.
-function QG.GetClusterDifficultyColor(cluster, turnins)
+function QG.GetClusterDifficultyColor(cluster, turnins, lockedOnly)
 	if not GetQuestDifficultyColor then return nil end
 	local best = nil
 	for _, spot in ipairs(cluster.spots) do
-		for _, questID in ipairs((turnins and spot.turnins or spot.quests) or {}) do
+		local list = turnins and spot.turnins or spot.quests
+		if not turnins and list == nil and lockedOnly then list = spot.locked end
+		for _, questID in ipairs(list or {}) do
 			local quest = INFO[questID]
 			if quest then
 				local level = QG.GetLevel(quest)
@@ -1301,6 +1365,7 @@ function QG.Layout(canvas)
 				QG.SetPinIcon(pin, TURNIN_ATLAS, TURNIN_FILE)
 			end
 			QG.TintPinIcon(pin, turnInKind == 0 and QG.GetClusterDifficultyColor(cluster, true) or nil)
+			pin:SetAlpha(1)
 		else
 			local priority = QG.GetClusterStartPriority(cluster)
 			if priority == 5 then
@@ -1317,7 +1382,9 @@ function QG.Layout(canvas)
 				QG.SetPinIcon(pin, ICON_ATLAS, ICON_FILE)
 				ringKind = QG.GetClusterChainInstanceKind(cluster)
 			end
-			QG.TintPinIcon(pin, priority == 2 and QG.GetClusterDifficultyColor(cluster, false) or nil)
+			local lockedOnly = priority == 0
+			QG.TintPinIcon(pin, (priority == 2 or lockedOnly) and QG.GetClusterDifficultyColor(cluster, false, lockedOnly) or nil)
+			pin:SetAlpha(lockedOnly and 0.5 or 1)
 		end
 
 		pin.ringKind = ringKind
