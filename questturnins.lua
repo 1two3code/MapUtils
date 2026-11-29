@@ -546,9 +546,10 @@ local function UpdateNativeTurnInPins()
 			if icon ~= nil and icon:GetAlpha() == 0 then icon:SetAlpha(1) end
 		end
 
-		-- hazle fork: Blizzard's own ? for a plain quest ready to turn in takes its difficulty color.
+		-- hazle fork: Blizzard's own pins for quests in the log (the "..." of a quest in progress and the
+		-- ? of one ready to turn in) take the quest's difficulty color.
 		if icon ~= nil and icon.SetVertexColor then
-			local level = kind == 0 and questID and not MapUtils:IsSecret(questID) and pin:IsVisible() and C_QuestLog.ReadyForTurnIn(questID) and GetLogQuestLevel(questID)
+			local level = kind == 0 and questID and not MapUtils:IsSecret(questID) and pin:IsVisible() and GetLogQuestLevel(questID)
 			local color = level and GetQuestDifficultyColor and GetQuestDifficultyColor(level)
 			if color then
 				icon:SetVertexColor(color.r, color.g, color.b)
