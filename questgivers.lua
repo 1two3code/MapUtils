@@ -1157,6 +1157,33 @@ function QG.GetClusterChainInstanceKind(cluster)
 	return best
 end
 
+-- hazle fork: tint the plain ! and ? by quest difficulty (green/yellow/orange/red/grey), so the map
+-- shows which quests are worth the walk without hovering. A pin holding several quests takes the
+-- color of the highest-level one. Raid, dungeon, PvP and repeatable icons keep their own look.
+function QG.GetClusterDifficultyColor(cluster, turnins)
+	if not GetQuestDifficultyColor then return nil end
+	local best = nil
+	for _, spot in ipairs(cluster.spots) do
+		for _, questID in ipairs((turnins and spot.turnins or spot.quests) or {}) do
+			local quest = INFO[questID]
+			if quest then
+				local level = QG.GetLevel(quest)
+				if best == nil or level > best then best = level end
+			end
+		end
+	end
+
+	return best and GetQuestDifficultyColor(best) or nil
+end
+
+function QG.TintPinIcon(pin, color)
+	if color then
+		pin.icon:SetVertexColor(color.r, color.g, color.b)
+	else
+		pin.icon:SetVertexColor(1, 1, 1)
+	end
+end
+
 function QG.HidePins()
 	for _, pin in ipairs(pins) do
 		pin:Hide()
@@ -1270,6 +1297,7 @@ function QG.Layout(canvas)
 			else
 				QG.SetPinIcon(pin, TURNIN_ATLAS, TURNIN_FILE)
 			end
+			QG.TintPinIcon(pin, turnInKind == 0 and QG.GetClusterDifficultyColor(cluster, true) or nil)
 		else
 			local priority = QG.GetClusterStartPriority(cluster)
 			if priority == 5 then
@@ -1286,6 +1314,7 @@ function QG.Layout(canvas)
 				QG.SetPinIcon(pin, ICON_ATLAS, ICON_FILE)
 				ringKind = QG.GetClusterChainInstanceKind(cluster)
 			end
+			QG.TintPinIcon(pin, priority == 2 and QG.GetClusterDifficultyColor(cluster, false) or nil)
 		end
 
 		pin.ringKind = ringKind

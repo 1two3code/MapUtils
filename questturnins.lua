@@ -428,6 +428,34 @@ local function SetPinTurnInIcon(pin, kind)
 	end
 end
 
+-- hazle fork: the plain ? takes the difficulty color of the highest-level quest it turns in.
+local function GetLogQuestLevel(questID)
+	if not (C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetInfo) then return nil end
+	local index = C_QuestLog.GetLogIndexForQuestID(questID)
+	local info = index and C_QuestLog.GetInfo(index)
+	local level = info and info.level
+	if type(level) ~= "number" or MapUtils:IsSecret(level) or level <= 0 then return nil end
+
+	return level
+end
+
+local function TintTurnInIcon(pin, items, kind)
+	local best = nil
+	if kind == 0 and GetQuestDifficultyColor then
+		for _, item in ipairs(items) do
+			local level = GetLogQuestLevel(item.entry.questID)
+			if level and (best == nil or level > best) then best = level end
+		end
+	end
+
+	local color = best and GetQuestDifficultyColor(best)
+	if color then
+		pin.icon:SetVertexColor(color.r, color.g, color.b)
+	else
+		pin.icon:SetVertexColor(1, 1, 1)
+	end
+end
+
 local function CreatePin(canvas)
 	local pin = CreateFrame("Button", nil, canvas)
 	pin:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -590,6 +618,7 @@ local function UpdatePins()
 		end
 
 		SetPinTurnInIcon(pin, iconKind)
+		TintTurnInIcon(pin, cluster.items, iconKind)
 		local selected = superTracked == entry.questID
 		if pin.selected ~= selected then
 			pin.selected = selected
