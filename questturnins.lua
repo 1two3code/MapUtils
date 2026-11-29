@@ -451,8 +451,10 @@ local function TintTurnInIcon(pin, items, kind)
 
 	local color = best and GetQuestDifficultyColor(best)
 	if color then
+		pin.icon:SetDesaturated(true)
 		pin.icon:SetVertexColor(color.r, color.g, color.b)
 	else
+		pin.icon:SetDesaturated(false)
 		pin.icon:SetVertexColor(1, 1, 1)
 	end
 end
@@ -552,9 +554,11 @@ local function UpdateNativeTurnInPins()
 			local level = kind == 0 and questID and not MapUtils:IsSecret(questID) and pin:IsVisible() and GetLogQuestLevel(questID)
 			local color = level and GetQuestDifficultyColor and GetQuestDifficultyColor(level)
 			if color then
+				if icon.SetDesaturated then icon:SetDesaturated(true) end
 				icon:SetVertexColor(color.r, color.g, color.b)
 				nativeTinted[pin] = true
 			elseif nativeTinted[pin] then
+				if icon.SetDesaturated then icon:SetDesaturated(false) end
 				icon:SetVertexColor(1, 1, 1)
 				nativeTinted[pin] = nil
 			end

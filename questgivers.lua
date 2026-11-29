@@ -1176,10 +1176,13 @@ function QG.GetClusterDifficultyColor(cluster, turnins)
 	return best and GetQuestDifficultyColor(best) or nil
 end
 
+-- The icon is greyed first so the pin shows the difficulty color itself, not gold times that color.
 function QG.TintPinIcon(pin, color)
 	if color then
+		pin.icon:SetDesaturated(true)
 		pin.icon:SetVertexColor(color.r, color.g, color.b)
 	else
+		pin.icon:SetDesaturated(false)
 		pin.icon:SetVertexColor(1, 1, 1)
 	end
 end
