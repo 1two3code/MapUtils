@@ -429,6 +429,7 @@ local function SetPinTurnInIcon(pin, kind)
 end
 
 -- hazle fork: the plain ? takes the difficulty color of the highest-level quest it turns in.
+local nativeTinted = setmetatable({}, {__mode = "k"})
 local function GetLogQuestLevel(questID)
 	if not (C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetInfo) then return nil end
 	local index = C_QuestLog.GetLogIndexForQuestID(questID)
@@ -543,6 +544,19 @@ local function UpdateNativeTurnInPins()
 		elseif overlay ~= nil then
 			overlay:Hide()
 			if icon ~= nil and icon:GetAlpha() == 0 then icon:SetAlpha(1) end
+		end
+
+		-- hazle fork: Blizzard's own ? for a plain quest ready to turn in takes its difficulty color.
+		if icon ~= nil and icon.SetVertexColor then
+			local level = kind == 0 and questID and not MapUtils:IsSecret(questID) and pin:IsVisible() and C_QuestLog.ReadyForTurnIn(questID) and GetLogQuestLevel(questID)
+			local color = level and GetQuestDifficultyColor and GetQuestDifficultyColor(level)
+			if color then
+				icon:SetVertexColor(color.r, color.g, color.b)
+				nativeTinted[pin] = true
+			elseif nativeTinted[pin] then
+				icon:SetVertexColor(1, 1, 1)
+				nativeTinted[pin] = nil
+			end
 		end
 	end
 end
