@@ -1542,6 +1542,9 @@ function MapUtils:InitSetting()
 			end
 
 			if MapUtils:GetQuestTurnInDefault() then AddTooltip(AddCheckbox("QUESTGIVERTURNIN", true, function() MapUtils:RefreshQuestGivers() end, nil, ADDED_1104, "Interface\\GossipFrame\\ActiveQuestIcon"), "LID_QUESTGIVERTURNIN", "LID_QUESTGIVERTURNINDESC") end
+			-- hazle fork: quests not takeable yet, and how far above the player's level they still show.
+			AddTooltip(Requires(AddCheckbox("HAZLEQUESTLOCKED", true, function() MapUtils:RefreshQuestGivers() end, nil, "2026-11-29"), "QUESTGIVERWORLDMAPPINS_ENABLED"), "LID_HAZLEQUESTLOCKED", "LID_HAZLEQUESTLOCKEDDESC")
+			AddTooltip(Requires(AddSlider("HAZLEQUESTLOCKEDLEVELS", 10, 0, 60, 1, function() MapUtils:RefreshQuestGivers() end, nil, "2026-11-29", true), "HAZLEQUESTLOCKED"), "LID_HAZLEQUESTLOCKEDLEVELS", "LID_HAZLEQUESTLOCKEDLEVELSDESC")
 		end
 
 		if MapUtils.RefreshQuestTurnIns then AddPinCategory("QUESTTURNINWORLDMAPPINS", function() MapUtils:RefreshQuestTurnIns() end, "LID_QUESTTURNINWORLDMAPPINS", "2026-10-07", "Interface\\GossipFrame\\ActiveQuestIcon") end

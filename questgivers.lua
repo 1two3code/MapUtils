@@ -391,6 +391,20 @@ function QG.ShowsLocked()
 	return MapUtils:GetConfig("HAZLEQUESTLOCKED", true) == true
 end
 
+-- How many levels above the player's own a not-yet quest may be and still show (settings slider).
+function QG.LockedLevelsAhead()
+	return tonumber(MapUtils:GetConfig("HAZLEQUESTLOCKEDLEVELS", 10)) or 10
+end
+
+function QG.WithinLockedRange(quest)
+	return math.max(quest[2] or 0, QG.GetLevel(quest)) - player.level <= QG.LockedLevelsAhead()
+end
+
+MapUtils:AddTrans("enUS", "LID_HAZLEQUESTLOCKED", "Quests you can't take yet")
+MapUtils:AddTrans("enUS", "LID_HAZLEQUESTLOCKEDDESC", "Also show quests that need a higher level, an earlier quest, reputation or a profession skill, dimmed. The tooltip says what is missing.")
+MapUtils:AddTrans("enUS", "LID_HAZLEQUESTLOCKEDLEVELS", "Levels ahead")
+MapUtils:AddTrans("enUS", "LID_HAZLEQUESTLOCKEDLEVELSDESC", "Quests you can't take yet are shown up to this many levels above your own.")
+
 function QG.GetLockReason(questID, quest, giverSide)
 	if inLog[questID] or QG.IsDone(questID) then return nil end
 	if quest[6] and player.level > quest[6] then return nil end
@@ -417,10 +431,16 @@ function QG.GetLockReason(questID, quest, giverSide)
 end
 
 SLASH_HAZLEMULOCKED1 = "/mulocked"
-SlashCmdList.HAZLEMULOCKED = function()
+SlashCmdList.HAZLEMULOCKED = function(msg)
 	MAUTTAB = MAUTTAB or {}
-	MAUTTAB["HAZLEQUESTLOCKED"] = not QG.ShowsLocked()
-	print(format("MapUtils: quests you can't take yet are %s on the map.", QG.ShowsLocked() and "shown" or "hidden"))
+	local levels = tonumber(strtrim(msg or ""))
+	if levels then
+		MAUTTAB["HAZLEQUESTLOCKEDLEVELS"] = math.max(0, math.min(60, math.floor(levels)))
+		MAUTTAB["HAZLEQUESTLOCKED"] = true
+	else
+		MAUTTAB["HAZLEQUESTLOCKED"] = not QG.ShowsLocked()
+	end
+	print(format("MapUtils: quests you can't take yet are %s on the map%s.", QG.ShowsLocked() and "shown" or "hidden", QG.ShowsLocked() and format(" (up to %d levels ahead)", QG.LockedLevelsAhead()) or ""))
 	MapUtils:RefreshQuestGivers()
 end
 
@@ -580,7 +600,7 @@ function QG.BuildSourceGivers(sourceID, available, showStarts, showEnds)
 						available[-key] = reason
 					end
 
-					if reason then
+					if reason and QG.WithinLockedRange(INFO[questID]) then
 						locked = locked or {}
 						locked[#locked + 1] = questID
 					end
@@ -612,7 +632,7 @@ function QG.Collect(mapID)
 		if nativeQuests.current[questID] then nativeCount, nativeSum = nativeCount + 1, nativeSum + questID end
 	end
 
-	local cacheKey = format("%s|%s|%s|%d|%d|%s", QG.availableKey or "", QG.showStarts and "1" or "0", QG.showEnds and "1" or "0", nativeCount, nativeSum, QG.ShowsLocked() and "L" or "")
+	local cacheKey = format("%s|%s|%s|%d|%d|%s", QG.availableKey or "", QG.showStarts and "1" or "0", QG.showEnds and "1" or "0", nativeCount, nativeSum, QG.ShowsLocked() and ("L" .. QG.LockedLevelsAhead()) or "")
 	if QG.sourceGiversKey ~= cacheKey then
 		wipe(QG.sourceGivers)
 		QG.sourceGiversKey = cacheKey
