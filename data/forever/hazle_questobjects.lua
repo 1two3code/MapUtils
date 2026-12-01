@@ -4,12 +4,18 @@ if MapUtils.QUESTGIVERS == nil or MapUtils.QUESTINFO == nil then return end
 local GIVERS = {
 	[1411] = {
 		{"Benedict's Chest", {593576}, {830}},
+		{"Eye of Burning Shadow", {520095}, {832}, nil, nil, {4903, {"Gazz'uz"}}},
 	},
 	[1412] = {
 		{"Dirt-stained Map", {598822}, {781}},
 	},
 	[1413] = {
 		{"Chen's Empty Keg", {379162, 418388, 438122, 450622, 547372, 557273, 558200, 566437, 572090}, {819}},
+		{"Harvester's Head", {431701}, {897}, nil, nil, {5138, {"Silithid Harvester"}}},
+		{"Hoof of Lakota'mani", {472516}, {883}, nil, nil, {5099, {"Lakota'mani"}}},
+		{"Owatanka's Tailspike", {472612}, {884}, nil, nil, {5102, {"Owatanka"}}},
+		{"Runed Scroll", {485797}, {3513}, nil, nil, {10621, {"Aean Swiftriver"}}},
+		{"Washte Pawne's Feather", {450786}, {885}, nil, nil, {5103, {"Washte Pawne"}}},
 	},
 	[1416] = {
 		{"Fragrant Cauldron", {896757}, {9029}},
@@ -18,27 +24,104 @@ local GIVERS = {
 	[1417] = {
 		{"Waterlogged Letter", {443929}, {637}},
 	},
+	[1418] = {
+		{"Shattered Necklace", {443116}, {2198}, nil, nil, {7666, {"Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger", "Stonevault Rockchewer", "+1"}}},
+	},
+	[1420] = {
+		{"A Letter to Yvette", {470357}, {361}, nil, nil, {2839, {"Rattlecage Soldier", "Darkeye Bonecaster", "Cracked Skull Soldier"}}},
+	},
+	[1421] = {
+		{"A Talking Head", {664270}, {460}, nil, nil, {3317, {"Rot Hide Brute", "Rot Hide Plague Weaver", "Rot Hide Savage", "Raging Rot Hide", "+1"}}},
+	},
 	[1424] = {
 		{"Keg", {514590}, {8409}},
+	},
+	[1425] = {
+		{"OOX-09/HL Distress Beacon", {513591}, {485}, nil, nil, {8704, {"Saltwater Snapjaw", "Vilebranch Axe Thrower", "Vilebranch Witch Doctor", "Vilebranch Headhunter", "+46"}}},
+	},
+	[1427] = {
+		{"Grimesilt Outhouse Key", {423450}, {4451}, nil, nil, {11818, {"Dark Iron Steamsmith", "Dark Iron Slaver", "Dark Iron Taskmaster", "Dark Iron Sentry", "+1"}}},
+		{"Margol's Horn", {735823}, {3181}, nil, nil, {10000, {"Margol the Rager"}}},
+	},
+	[1429] = {
+		{"Gold Pickup Schedule", {267889, 683421}, {123}, nil, nil, {1307, {"Riverpaw Runt", "Gruff Swiftbite", "Hogger", "Riverpaw Outrunner"}}},
+		{"Westfall Deed", {281606, 480817, 530593, 695792, 741515, 895793}, {184}, nil, nil, {1972, {"Defias Bandit", "Defias Rogue Wizard", "Erlan Drudgemoor", "Surena Caledon", "+2"}}},
+	},
+	[1431] = {
+		{"An Old History Book", {200365, 592636}, {337}, nil, nil, {2794, {"Flesh Eater", "Skeletal Warrior", "Skeletal Horror", "Skeletal Mage", "+29"}}},
+	},
+	[1432] = {
+		{"Shattered Necklace", {367906}, {2198}, nil, nil, {7666, {"Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger", "Stonevault Rockchewer", "+1"}}},
+	},
+	[1433] = {
+		{"Glowing Shadowhide Pendant", {731465}, {178}, nil, nil, {1962, {"Shadowhide Darkweaver", "Shadowhide Slayer", "Shadowhide Brute", "Shadowhide Gnoll", "+5"}}},
 	},
 	[1434] = {
 		{"Cortello's Riddle", {292886, 306902, 336884}, {624}},
 		{"Half-Buried Bottle", {332779, 338743, 338750, 338777, 339731, 339760, 340768, 342773, 343738, 346730, 351729, 353721, 356717, 361805, 363698, 363706, 364778, 364784, 364791, 366771, 370667, 370772, 371677, 372684, 374645, 377640, 378769, 381635, 383629, 383772, 384624, 387614, 388603, 389609, 394600, 397774, 398784, 399596, 402602, 414766}, {594}},
+		{"Monogrammed Sash", {232721}, {8552}, nil, nil, {3985, {"Mok'rash"}}},
 	},
 	[1435] = {
+		{"Noboru's Cudgel", {557344}, {1392}, nil, nil, {6196, {"Noboru the Cudgel"}}},
 		{"Scattered Crate", {458356, 569247, 623225, 641234}, {1423}},
 	},
+	[1436] = {
+		{"Captain Sander's Treasure Map", {340367}, {136}, nil, nil, {1357, {"Murloc Coastrunner", "Murloc Tidehunter", "Murloc Warrior", "Old Murk-Eye", "+7"}}},
+	},
+	[1438] = {
+		{"Moss-twined Heart", {440302}, {927}, nil, nil, {5179, {"Blackmoss the Fetid"}}},
+	},
+	[1439] = {
+		{"Book: The Powers Below", {388866, 560355}, {968}, nil, nil, {5352, {"Twilight Disciple", "Twilight Thug"}}},
+		{"Damp Note", {314923}, {6564}, nil, nil, {16790, {"Blackfathom Tide Priestess"}}},
+	},
+	[1440] = {
+		{"Befouled Water Globe", {459706}, {1918}, nil, nil, {16408, {"Tideress"}}},
+		{"Damp Note", {133126}, {6564}, nil, nil, {16790, {"Blackfathom Tide Priestess"}}},
+		{"Shadumbra's Head", {575560}, {24}, nil, nil, {16304, {"Shadumbra"}}},
+		{"Sharptalon's Claw", {750701}, {2}, nil, nil, {16305, {"Sharptalon"}}},
+		{"Ursangous's Paw", {398652}, {23}, nil, nil, {16303, {"Ursangous"}}},
+	},
 	[1441] = {
+		{"Assassination Note", {394331}, {4881}, nil, nil, {12564, {"Galak Messenger"}}},
+		{"Cracked Silithid Carapace", {677854}, {1148}, nil, nil, {5877, {"Silithid Searcher", "Silithid Invader", "Silithid Ravager", "Silithid Hive Drone"}}},
 		{"Henrig Lonebrow's Journal", {307244}, {1100}},
+	},
+	[1443] = {
+		{"Flayed Demon Skin", {522770, 549276, 808784}, {1480}, nil, nil, {20310, {"Burning Blade Augur", "Burning Blade Reaver", "Burning Blade Adept", "Burning Blade Felsworn", "+4"}}},
 	},
 	[1444] = {
 		{"Gordunni Scroll", {745279, 751297, 806343}, {2978}},
+		{"OOX-22/FE Distress Beacon", {567488}, {2766}, nil, nil, {8705, {"Gordunni Ogre", "Gordunni Brute", "Gordunni Mauler", "Gordunni Shaman", "+71"}}},
+		{"Perfect Yeti Hide", {537319}, {7738}, nil, nil, {18972, {"Rage Scar Yeti", "Elder Rage Scar", "Ferocious Rage Scar"}}},
+		{"Pristine Yeti Hide", {537319}, {7735}, nil, nil, {18969, {"Rage Scar Yeti", "Elder Rage Scar", "Ferocious Rage Scar"}}},
+	},
+	[1446] = {
+		{"OOX-17/TN Distress Beacon", {490519}, {351}, nil, nil, {8623, {"Glasshide Basilisk", "Glasshide Gazer", "Glasshide Petrifier", "Scorpid Hunter", "+52"}}},
 	},
 	[1448] = {
+		{"Blood Red Key", {380506}, {5202}, nil, nil, {13140, {"Jaedenar Enforcer", "Jaedenar Darkweaver", "Jaedenar Warlock", "Jaedenar Legionnaire", "+1"}}},
 		{"Corrupted Night Dragon", {352591, 429140, 490875, 524861}, {4119, 4447, 4448, 4462}},
 		{"Corrupted Songflower", {404567, 462855, 485767, 506139, 529890, 558104, 560107, 628218, 638069, 639061}, {2523, 2878, 3363, 4113, 4114, 4116, 4118, 4401, 4464, 4465}},
 		{"Corrupted Whipper Root", {406204, 452216, 494122, 496121, 506182, 506183}, {4117, 4443, 4444, 4445, 4446, 4461}},
 		{"Corrupted Windblossom", {347489, 370615, 391225, 448416, 448417, 452185, 500800, 550226, 552235, 575200}, {996, 998, 1514, 4115, 4221, 4222, 4343, 4403, 4466, 4467}},
+		{"Deadwood Ritual Totem", {621089}, {8470}, nil, nil, {20741, {"Deadwood Den Watcher", "Deadwood Avenger", "Deadwood Shaman"}}},
+		{"Empty Firewater Flask", {602058}, {5083}, nil, nil, {12771, {"Winterfall Runner"}}},
+		{"Flute of Xavaric", {391224}, {939}, nil, nil, {11668, {"Xavaric"}}},
+		{"Winterfall Ritual Totem", {602058}, {8471}, nil, nil, {20742, {"Winterfall Runner"}}},
+	},
+	[1449] = {
+		{"A Mangled Journal", {518502}, {3884}, nil, nil, {11116, {"Devilsaur", "Ironhide Devilsaur", "Tyrant Devilsaur", "Stegodon", "+38"}}},
+	},
+	[1451] = {
+		{"Brann Bronzebeard's Lost Letter", {338492, 583844}, {8308}, nil, nil, {20461, {"Hive'Ashi Stinger", "Hive'Ashi Worker", "Hive'Ashi Defender", "Hive'Ashi Sandstalker", "+11"}}},
+		{"Tactical Task Briefing IX", {458281}, {8740}, nil, nil, {20944, {"Rex Ashil"}}},
+	},
+	[1452] = {
+		{"Blue-feathered Necklace", {637606, 649210}, {4882}, nil, nil, {12558, {"Crazed Owlbeast", "Moontouched Owlbeast", "Berserk Owlbeast"}}},
+		{"Crudely-written Log", {696383}, {5123}, nil, nil, {12842, {"High Chief Winterfall"}}},
+		{"Empty Firewater Flask", {355393, 672368}, {5083}, nil, nil, {12771, {"Winterfall Ursa", "Winterfall Shaman", "Winterfall Den Watcher", "Winterfall Totemic", "+2"}}},
+		{"Winterfall Ritual Totem", {355393, 673368}, {8471}, nil, nil, {20742, {"Winterfall Ursa", "Winterfall Shaman", "Winterfall Den Watcher", "Winterfall Totemic", "+3"}}},
 	},
 	[1454] = {
 		{"Carefully Wrapped Present", {524695}, {8744}},

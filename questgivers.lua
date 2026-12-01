@@ -681,6 +681,7 @@ function QG.Collect(mapID)
 					spot.y = y
 					spot.quests = quests
 					spot.locked = locked
+					spot.drop = giver[6]
 					spot.turnins = turnins
 					spots[#spots + 1] = spot
 				end
@@ -949,6 +950,7 @@ function QG.GroupSpots(list)
 		QG.MergeUnique(entry.quests, entry.seenQuests, spot.quests)
 		QG.MergeUnique(entry.turnins, entry.seenTurnins, spot.turnins)
 		QG.MergeUnique(entry.locked, entry.seenLocked, spot.locked)
+		entry.drop = entry.drop or spot.drop
 	end
 
 	return entries
@@ -974,6 +976,12 @@ function QG.OnEnter(pin)
 			else
 				GameTooltip:AddLine(" ")
 				GameTooltip:AddLine(entry.name, 1, 0.82, 0)
+			end
+
+			-- hazle fork: a quest item that mobs drop, so the pin is an area, not a spot.
+			if entry.drop then
+				GameTooltip:AddLine(format("%sDrops from: %s", QG.INDENT, table.concat(entry.drop[2] or {}, ", ")), 1, 1, 1, true)
+				GameTooltip:AddLine(format("%sSomewhere around here, not an exact spot.", QG.INDENT), 0.6, 0.6, 0.6, true)
 			end
 
 			for _, questID in ipairs(entry.turnins) do
@@ -1271,6 +1279,28 @@ function QG.TintPinIcon(pin, color)
 	end
 end
 
+-- The ring around the icon, colored for a mob-drop area (its icon is the item's, kept as it is).
+function QG.TintPinRing(pin, color)
+	for _, texture in ipairs({pin.normal, pin.pushed}) do
+		if color then
+			texture:SetVertexColor(color.r, color.g, color.b)
+		else
+			texture:SetVertexColor(1, 1, 1)
+		end
+	end
+end
+
+-- The quest item of a pin made only of mob-drop areas (giver[6] = {itemID, {mobs}}), else nil.
+function QG.GetClusterDropItem(cluster)
+	local item = nil
+	for _, spot in ipairs(cluster.spots) do
+		if spot.drop == nil then return nil end
+		item = item or spot.drop[1]
+	end
+
+	return item
+end
+
 function QG.HidePins()
 	for _, pin in ipairs(pins) do
 		pin:Hide()
@@ -1385,6 +1415,7 @@ function QG.Layout(canvas)
 				QG.SetPinIcon(pin, TURNIN_ATLAS, TURNIN_FILE)
 			end
 			QG.TintPinIcon(pin, turnInKind == 0 and QG.GetClusterDifficultyColor(cluster, true) or nil)
+			QG.TintPinRing(pin, nil)
 			pin:SetAlpha(1)
 		else
 			local priority = QG.GetClusterStartPriority(cluster)
@@ -1403,7 +1434,17 @@ function QG.Layout(canvas)
 				ringKind = QG.GetClusterChainInstanceKind(cluster)
 			end
 			local lockedOnly = priority == 0
-			QG.TintPinIcon(pin, (priority == 2 or lockedOnly) and QG.GetClusterDifficultyColor(cluster, false, lockedOnly) or nil)
+			local color = (priority == 2 or lockedOnly) and QG.GetClusterDifficultyColor(cluster, false, lockedOnly) or nil
+			local dropItem = QG.GetClusterDropItem(cluster)
+			if dropItem then
+				-- hazle fork: a mob-drop area shows the quest item's own icon; the ring takes the color.
+				QG.SetPinIcon(pin, nil, QG.GetItemIcon(dropItem) or 134400)
+				QG.TintPinIcon(pin, nil)
+				QG.TintPinRing(pin, color)
+			else
+				QG.TintPinIcon(pin, color)
+				QG.TintPinRing(pin, nil)
+			end
 			pin:SetAlpha(lockedOnly and 0.5 or 1)
 		end
 
