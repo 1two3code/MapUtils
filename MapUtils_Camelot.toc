@@ -73,6 +73,7 @@ discovery.lua
 gathernodes.lua
 questturnins.lua
 data\forever\questgivers.lua
+data\forever\hazle_questobjects.lua
 questgivers.lua
 questitems.lua
 guildmembers.lua
