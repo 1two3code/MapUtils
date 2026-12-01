@@ -396,8 +396,11 @@ function QG.LockedLevelsAhead()
 	return tonumber(MapUtils:GetConfig("HAZLEQUESTLOCKEDLEVELS", 10)) or 10
 end
 
+-- Measured from the level the quest can be taken at (its required level), not the quest's own level:
+-- a level-33 quest taken from 24 is 11 levels ahead of a level-13 character, not 20.
 function QG.WithinLockedRange(quest)
-	return math.max(quest[2] or 0, QG.GetLevel(quest)) - player.level <= QG.LockedLevelsAhead()
+	local required = (quest[2] and quest[2] > 1) and quest[2] or QG.GetLevel(quest)
+	return required - player.level <= QG.LockedLevelsAhead()
 end
 
 MapUtils:AddTrans("enUS", "LID_HAZLEQUESTLOCKED", "Quests you can't take yet")
