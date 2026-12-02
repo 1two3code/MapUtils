@@ -74,7 +74,9 @@ gathernodes.lua
 questturnins.lua
 data\forever\questgivers.lua
 data\forever\hazle_questobjects.lua
+data\forever\hazle_craftstations.lua
 questgivers.lua
+craftstations.lua
 questitems.lua
 guildmembers.lua
 friendmembers.lua

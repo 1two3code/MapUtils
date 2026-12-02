@@ -134,6 +134,23 @@ local Toggles = {
 			offsetX = -1,
 			available = function() return MapUtils.RefreshQuestTurnIns ~= nil end
 		},
+		-- hazle fork: crafting stations (craftstations.lua)
+		{
+			key = "HAZLEANVILWORLDMAPPINS",
+			label = "LID_HAZLEANVILS",
+			default = true,
+			refresh = "RefreshCraftStations",
+			file = "Interface\\Icons\\Trade_BlackSmithing",
+			available = function() return MapUtils.RefreshCraftStations ~= nil end
+		},
+		{
+			key = "HAZLECOOKINGWORLDMAPPINS",
+			label = "LID_HAZLECOOKING",
+			default = true,
+			refresh = "RefreshCraftStations",
+			file = "Interface\\Icons\\INV_Misc_Food_15",
+			available = function() return MapUtils.RefreshCraftStations ~= nil end
+		},
 		{
 			key = "PARTYMEMBERPINS",
 			label = "LID_PARTYWIDGET",
